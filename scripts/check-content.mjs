@@ -72,7 +72,10 @@ for (const f of readdirSync(nodesDir).filter((f) => f.endsWith(".md"))) {
   if (a.group !== undefined && (typeof a.group !== "string" || !a.group.trim())) errors.push(`${rel}: "group" deve ser um texto`);
   if (a.checklist && !Array.isArray(a.checklist)) errors.push(`${rel}: checklist deve ser lista`);
   for (const l of a.links ?? []) {
-    if (!LINK_TYPES.has(l.type)) errors.push(`${rel}: tipo de link inválido "${l.type}"`);
+    const type = String(l.type ?? "").trim().toLowerCase();
+    if (!LINK_TYPES.has(type))
+      errors.push(`${rel}: tipo de link inválido "${l.type}" (use: ${[...LINK_TYPES].join(", ")})`);
+    else if (type !== l.type) warnings.push(`${rel}: escreva o tipo de link em minúsculas ("${type}")`);
     if (!l.label) errors.push(`${rel}: link sem label`);
     if (l.url && !/^(https?:\/\/|#\/)/.test(l.url)) errors.push(`${rel}: url inválida "${l.url}"`);
   }
@@ -109,7 +112,7 @@ for (const [k, v] of Object.entries(notionLinks)) {
 const pending = [];
 for (const f of readdirSync(nodesDir)) {
   const a = fm(readFileSync(join(nodesDir, f), "utf8")).attributes;
-  for (const l of a.links ?? []) if (!l.url && !(l.type === "notion" && notionLinks[l.label])) pending.push(`${a.id} → [${l.type}] ${l.label}`);
+  for (const l of a.links ?? []) if (!l.url && !(String(l.type).toLowerCase() === "notion" && notionLinks[l.label])) pending.push(`${a.id} → [${l.type}] ${l.label}`);
 }
 
 warnings.forEach((w) => console.warn("⚠️  " + w));

@@ -190,6 +190,8 @@ O `npm run check` procura os padrões mais comuns em todo o conteúdo e nos comp
 
 Todo push na `main` roda `.github/workflows/deploy.yml`: `npm ci` → `npm run check` → `npm run build` → GitHub Pages.
 
+Todo **pull request** para a `main` roda o mesmo `check` e `build`, sem publicar. Se aparecer um ❌ no PR, abra os detalhes do check: a mensagem diz o arquivo e o problema. **Só faça o merge com o check verde**, senão o deploy da `main` falha e o site fica na versão anterior.
+
 Configuração única no GitHub: **Settings → Pages → Source: GitHub Actions**.
 
 O site usa `HashRouter` e `base: './'`, então funciona com qualquer nome de repositório e os links de etapa (`#/n/<id>`) podem ser compartilhados.

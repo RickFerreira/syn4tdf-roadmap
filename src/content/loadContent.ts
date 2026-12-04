@@ -53,7 +53,11 @@ function parseNode(raw: string): RoadmapNode {
     validate: a.validate ?? false,
     milestone: a.milestone ?? false,
     branch: a.branch,
-    links: (a.links ?? []).map((l) => ({ ...l, url: resolveUrl({ ...l, url: l.url ?? "" }) })),
+    links: (a.links ?? []).map((l) => {
+      // aceita "Notion", "WIKI"… do jeito que a pessoa digitou
+      const type = String(l.type ?? "").trim().toLowerCase() as NodeLink["type"];
+      return { ...l, type, url: resolveUrl({ ...l, type, url: l.url ?? "" }) };
+    }),
     checklist: a.checklist ?? [],
     body: body.trim(),
   };
